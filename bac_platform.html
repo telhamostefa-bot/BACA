@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAC English Interactive Platform - 2022 Subject 1 (Accessibility & Audio Edition)</title>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --accent: #2563eb;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg-main: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --border-color: #cbd5e1;
+        }
+
+        body.dark-mode {
+            --primary: #0f172a;
+            --accent: #3b82f6;
+            --bg-main: #0b1120;
+            --card-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Garamond', 'Georgia', serif;
+            margin: 0;
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-size: 1.1rem;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* TOP HUD BAR */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-family: 'Garamond', 'Georgia', serif;
+        }
+
+        .hud-stats {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .hud-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .audio-widget {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .xp-bar-container {
+            width: 80px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: #10b981;
+            transition: width 0.4s ease;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 68px);
+        }
+
+        .pane {
+            flex: 1;
+            overflow-y: auto;
+            padding: 22px;
+            box-sizing: border-box;
+        }
+
+        .left-pane {
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+        }
+
+        .right-pane {
+            background: var(--bg-main);
+        }
+
+        /* BANNERS & PASSAGE */
+        .teacher-banner {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border-left: 4px solid #0284c7;
+        }
+
+        .visual-banner {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 16px;
+            font-weight: bold;
+            color: #1e40af;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .passage {
+            line-height: 1.9;
+            font-size: 1.15rem;
+            background: #fffbeb;
+            color: #1e293b;
+            padding: 18px;
+            border-left: 4px solid #d97706;
+            border-radius: 4px;
+            margin-top: 12px;
+        }
+
+        /* VOCABULARY HIGHLIGHT SYSTEM */
+        .vocab-term {
+            background-color: transparent;
+            border-bottom: 2px dashed #d97706;
+            cursor: pointer;
+            font-weight: bold;
+            color: #92400e;
+            transition: background 0.2s;
+        }
+
+        .vocab-term:hover {
+            background-color: #fef3c7;
+        }
+
+        body.highlight-mode .vocab-term {
+            background-color: #fde68a;
+            padding: 2px 4px;
+            border-radius: 4px;
+            border-bottom: 2px solid #b45309;
+        }
+
+        /* VOCABULARY POPUP MODAL */
+        #vocab-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 2px solid var(--accent);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 1000;
+            width: 320px;
+            text-align: center;
+        }
+
+        /* BAC WARNING BOX */
+        .bac-warning {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-left: 4px solid #dc2626;
+            color: #991b1b;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 0.95rem;
+        }
+
+        /* SECTIONS & CARDS */
+        .section-header {
+            background: #e2e8f0;
+            border-left: 5px solid #1e40af;
+            padding: 10px 14px;
+            margin: 25px 0 15px 0;
+            border-radius: 4px;
+            color: #0f172a;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-card.solved {
+            border-left: 5px solid var(--success);
+        }
+
+        .question-card h3 {
+            margin-top: 0;
+            color: var(--accent);
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .xp-badge {
+            font-size: 0.85rem;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 12px;
+            border: 1px solid #f59e0b;
+        }
+
+        .mcq-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .mcq-option {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(37, 99, 235, 0.03);
+        }
+
+        .mcq-option:hover {
+            background: rgba(37, 99, 235, 0.1);
+            border-color: var(--accent);
+        }
+
+        .mcq-option.correct {
+            background: #d1fae5;
+            border-color: #059669;
+            color: #065f46;
+            font-weight: bold;
+        }
+
+        .mcq-option.wrong {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"], textarea, select {
+            font-family: 'Garamond', 'Georgia', serif;
+            font-size: 1.05rem;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            flex: 1;
+            min-width: 180px;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 6px;
+            margin-top: 6px;
+            font-size: 0.98rem;
+            font-family: 'Garamond', 'Georgia', serif;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover { opacity: 0.92; }
+        button:active { transform: scale(0.98); }
+
+        .btn-check { background: #1d4ed8; }
+        .btn-hint { background: var(--warning); }
+        .btn-trans { background: var(--success); }
+        .btn-dark { background: #475569; padding: 5px 10px; font-size: 0.9rem; margin: 0; }
+
+        .feedback-msg {
+            margin-top: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .breakdown-box {
+            background: rgba(241, 245, 249, 0.9);
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            padding: 14px;
+            border-radius: 6px;
+            margin-top: 10px;
+            display: none;
+            font-size: 1.05rem;
+        }
+
+        .translation-box {
+            background: #ecfdf5;
+            color: #064e3b;
+            border: 1px solid #a7f3d0;
+            padding: 14px;
+            border-radius: 6px;
+            margin-top: 10px;
+            display: none;
+            direction: rtl;
+            text-align: right;
+            font-family: 'Traditional Arabic', 'Garamond', serif;
+            font-size: 1.15rem;
+        }
+
+        .step-tag {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border-left: 5px solid #10b981;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            display: none;
+            z-index: 999;
+        }
+
+        @media (max-width: 900px) {
+            .container { flex-direction: column; height: auto; }
+            .left-pane { border-right: none; border-bottom: 2px solid var(--border-color); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🇩🇿 BAC English Interactive Platform 📚 (2022 Subject 1)</h1>
+    <div class="hud-stats">
+        <div class="audio-widget">
+            <span>🎧 Lofi Audio</span>
+            <button onclick="toggleMusicPlayer()" id="play-music-btn" style="background:#059669; padding:4px 10px; font-size:0.85rem; margin:0;">▶ Play</button>
+        </div>
+        <div class="hud-pill" title="Official BAC Exam Duration">⏱️ <span id="exam-timer">02:30:00</span></div>
+        <div class="hud-pill">⭐ XP: <span id="xp-score">0</span> / 150</div>
+        <div class="hud-pill">
+            🏅 <span id="rank-title">Candidat</span>
+            <div class="xp-bar-container"><div id="xp-bar" class="xp-bar-fill"></div></div>
+        </div>
+        <button class="btn-dark" onclick="toggleDarkMode()">🌙</button>
+        <button class="btn-dark" onclick="resetProgress()" title="Reset Score">🔄</button>
+    </div>
+</header>
+
+<!-- HIDDEN YOUTUBE PLAYER -->
+<div id="youtube-player-container" style="display:none; position:fixed; bottom:10px; left:10px; z-index:999; background:#fff; padding:5px; border-radius:8px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; font-weight:bold; margin-bottom:4px; padding:0 4px;">
+        <span>🎧 Focus Lo-Fi Stream</span>
+        <button onclick="toggleMusicPlayer()" style="background:#dc2626; padding:1px 6px; font-size:0.7rem; margin:0;">✖</button>
+    </div>
+    <iframe id="yt-iframe" width="220" height="125" src="" title="Study Music" frameborder="0" allow="autoplay"></iframe>
+</div>
+
+<!-- VOCABULARY MODAL -->
+<div id="vocab-modal">
+    <h3 id="modal-word" style="color:var(--accent); margin-top:0;">Word</h3>
+    <p><strong>Definition:</strong> <span id="modal-def">Def</span></p>
+    <p><strong>Arabic Translation:</strong> <span id="modal-ar" style="font-family:'Traditional Arabic'; font-size:1.2rem;">ترجمة</span></p>
+    <button onclick="speakWord()" class="btn-trans">🔊 Hear Pronunciation</button>
+    <button onclick="closeVocabModal()" style="background:#475569; margin-left:6px;">Close</button>
+</div>
+
+<div id="toast">🎉 +15 XP Earned!</div>
+
+<div class="container">
+    <!-- LEFT PANE: READING PASSAGE -->
+    <div class="pane left-pane">
+        <div class="teacher-banner">
+            🏫 Benlabiad Kouider Secondary School<br>
+            👩‍🏫 Supervisor / Instructor: Miss Fatma Bensalem
+        </div>
+
+        <div class="visual-banner">
+            <span>📊 Focus Theme: Health Impacts of Junk Food</span>
+            <div>
+                <button onclick="toggleVocabHighlight()" class="btn-hint" style="padding:4px 8px; font-size:0.85rem; margin:0;">✨ Highlight Vocab</button>
+                <button onclick="readPassageAloud()" class="btn-trans" style="padding:4px 8px; font-size:0.85rem; margin:0;">🔊 Listen to Passage</button>
+            </div>
+        </div>
+
+        <h2>📖 Part I: Reading & Comprehension</h2>
+        <p><strong>✍️ Read the text carefully and do the activities. (15 pts)</strong></p>
+
+        <button class="btn-trans" onclick="toggleElement('text-trans')">🌐 Translate Passage to Arabic</button>
+
+        <div id="text-trans" class="translation-box">
+            <p><strong>[§1]</strong> الوجبات السريعة هي جزء من النظام الغذائي لكل شخص تقريبا. لقد أصبحت هذه العادة حادة لدرجة أن التفكير في الإقلاع عنها يبدو صعبا. الإعلانات العدوانية، التكلفة المنخفضة، والمذاق الشهي هي بعض الأسباب التي دفعتها لتصبح شائعة؛ ونتيجة لذلك، يصعب مقاومة الإغراء.</p>
+            <p><strong>[§2]</strong> تجعلك الوجبات السريعة مدمنا على أنماط غذائية غير صحية. بالإضافة إلى ذلك، فهي تحفز أمراضاً مختلفة مثل السكري وأمراض القلب، خاصة إذا لم تمارس الرياضة وكان لديك تاريخ عائلي من هذه الأمراض. كما يمكنها إطلاق نوع من الدهون التي من المرجح أن ترفع مستويات الكوليسترول لديك.</p>
+            <p><strong>[§3]</strong> الخمول هو تأثير آخر لتناول مثل هذا الطعام. عندما تلتهم الطعام المصنع بشرَه، تنخفض مستويات طاقتك. والسبب وراء هذه العملية هو أن الوجبات الخفيفة تحتوي على كميات عالية من الكربوهيدرات التي ترفع مستويات السكر في الدم. وعندما يحدث هذا، تشعر بالتعب وقلة اليقظة.</p>
+            <p><strong>[§4]</strong> إذا كنت تحت تأثير هذه العادات الغذائية، فمن الأفضل أن تكون صارما مع نفسك، وأن تتبع نظاما غذائيا صحيا، وتمارس الرياضة. لا تتوقف أبدا عن جهودك حتى تنجح.</p>
+        </div>
+
+        <div class="passage" id="passage-text">
+            <p><strong>[§1]</strong> Junk food is part of almost every person's diet. The habit has become so severe that even thinking of <span class="vocab-term" onclick="openVocabModal('kicking it', 'Giving up or stopping a bad habit', 'الإقلاع عن / التخلص من')">kicking it</span> seems tough. Aggressive advertising, low cost, and mouth-watering taste are some of the reasons that have prompted it to become popular; thus, it is hard to resist temptation.</p>
+
+            <p><strong>[§2]</strong> Junk food makes you addicted to unhealthy diet patterns. Besides, it activates various diseases as diabetes and heart <span class="vocab-term" onclick="openVocabModal('ailments', 'Minor or chronic illnesses / sicknesses', 'أمراض / علل')">ailments</span>, mainly if you do not exercise and have a family history of such illnesses. It can also release some kind of fats that are likely to increase your cholesterol levels.</p>
+
+            <p><strong>[§3]</strong> <span class="vocab-term" onclick="openVocabModal('Lethargy', 'A state of tiredness, fatigue, and lack of energy', 'الخمول / الكسل')">Lethargy</span> is another effect of eating such food. When <span class="vocab-term" onclick="openVocabModal('gorging', 'Eating food greedily and in large amounts', 'التهام الطعام بشره')">gorging</span> processed food, your energy levels decrease. The reason behind this process is that snack food contains high amounts of carbohydrates that prickle your blood sugar levels. When this happens, you feel tired and less alert.</p>
+
+            <p><strong>[§4]</strong> If you are under these eating habits, you had better be strict on yourself, follow a healthy diet, and exercise. Never stop your efforts until you succeed.</p>
+        </div>
+    </div>
+
+    <!-- RIGHT PANE: INTERACTIVE WORKSPACE -->
+    <div class="pane right-pane">
+
+        <div class="section-header">
+            <h2>💡 Part I: Interactive Text Comprehension</h2>
+        </div>
+
+        <!-- Q1: MCQ -->
+        <div class="question-card" id="card-q1">
+            <h3><span>📌 Question 1: Text Type</span> <span class="xp-badge">+15 XP</span></h3>
+            <p><strong>Q:</strong> Identify the type of the text. Click the correct option:</p>
+            <div class="mcq-options">
+                <div class="mcq-option" onclick="checkMCQ('q1', this, false)">a) Newspaper article</div>
+                <div class="mcq-option" onclick="checkMCQ('q1', this, true)">b) Web article</div>
+                <div class="mcq-option" onclick="checkMCQ('q1', this, false)">c) Book extract</div>
+            </div>
+            <div id="fb-q1" class="feedback-msg"></div>
+            <button class="btn-trans" onclick="toggleElement('q1-trans')">🌐 Translate</button>
+            <button onclick="toggleElement('q1-solution')">🔍 AI Breakdown</button>
+            <div id="q1-trans" class="translation-box"><p>حدد نوع النص. أ) مقال صحفي ب) مقال على شبكة الإنترنت ج) مقتطف من كتاب</p></div>
+            <div id="q1-solution" class="breakdown-box">
+                <p><strong>✅ Answer:</strong> b) web article</p>
+                <span class="step-tag">Explicit Step</span><p>Check the bottom URL source citation: <em>http://www.studymode.com</em>.</p>
+            </div>
+        </div>
+
+        <!-- Q2A -->
+        <div class="question-card" id="card-q2a">
+            <h3><span>📌 Question 2.a: Cause & Effect</span> <span class="xp-badge">+15 XP</span></h3>
+            <p><strong>Q:</strong> Why is it difficult to resist junk food consumption?</p>
+            <div class="input-group">
+                <input type="text" id="ans-q2a" placeholder="Type your answer from §1...">
+                <button class="btn-check" onclick="checkKeywords('q2a', ['advertising', 'cost', 'taste'], 15)">✔️ Verify Answer</button>
+            </div>
+            <div id="fb-q2a" class="feedback-msg"></div>
+            <div class="bac-warning">
+                ⚠️ <strong>Piège du Bac (Jury Warning):</strong> Students often lose marks by writing generic phrases. Always extract the precise 3 factors explicitly mentioned in Paragraph 1.
+            </div>
+            <button class="btn-trans" onclick="toggleElement('q2a-trans')">🌐 Translate</button>
+            <button class="btn-hint" onclick="showToast('💡 Hint: Check Paragraph 1 right before \'thus, it is hard to resist temptation\'.')">💡 Hint</button>
+            <button onclick="toggleElement('q2a-solution')">🔍 Full Solution</button>
+            <div id="q2a-trans" class="translation-box"><p>لماذا يصعب مقاومة استهلاك الوجبات السريعة؟</p></div>
+            <div id="q2a-solution" class="breakdown-box">
+                <p><strong>✅ Model Answer:</strong> Because of aggressive advertising, low cost, and mouth-watering taste.</p>
+            </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="question-card" id="card-q3">
+            <h3><span>📌 Question 3: Paragraph Identification</span> <span class="xp-badge">+15 XP</span></h3>
+            <p><strong>Q:</strong> Match each idea to its paragraph number:</p>
+            <div class="input-group">
+                <label>a) Eating unhealthy food makes you exhausted:</label>
+                <select id="q3-a">
+                    <option value="">-- Select --</option>
+                    <option value="1">Paragraph 1 (§1)</option>
+                    <option value="2">Paragraph 2 (§2)</option>
+                    <option value="3">Paragraph 3 (§3)</option>
+                    <option value="4">Paragraph 4 (§4)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>b) Nearly no one can avoid eating junk food:</label>
+                <select id="q3-b">
+                    <option value="">-- Select --</option>
+                    <option value="1">Paragraph 1 (§1)</option>
+                    <option value="2">Paragraph 2 (§2)</option>
+                    <option value="3">Paragraph 3 (§3)</option>
+                    <option value="4">Paragraph 4 (§4)</option>
+                </select>
+            </div>
+            <button class="btn-check" onclick="checkParagraphs()">✔️ Check Paragraphs</button>
+            <div id="fb-q3" class="feedback-msg"></div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="question-card" id="card-q4">
+            <h3><span>📌 Question 4: General Idea</span> <span class="xp-badge">+15 XP</span></h3>
+            <p><strong>Q:</strong> Choose the general idea of the text:</p>
+            <div class="mcq-options">
+                <div class="mcq-option" onclick="checkMCQ('q4', this, false)">a) People's attitudes towards sports.</div>
+                <div class="mcq-option" onclick="checkMCQ('q4', this, false)">b) The impact of advertising on business.</div>
+                <div class="mcq-option" onclick="checkMCQ('q4', this, true)">c) The causes and effects of bad eating habits.</div>
+            </div>
+            <div id="fb-q4" class="feedback-msg"></div>
+        </div>
+
+        <!-- PART II -->
+        <div class="section-header" style="border-left-color: #059669;">
+            <h2>🛠️ Part II: Interactive Text Exploration</h2>
+        </div>
+
+        <!-- P2Q1 -->
+        <div class="question-card" id="card-p2q1">
+            <h3><span>📌 Question 1: Vocabulary Matching (Synonyms)</span> <span class="xp-badge">+20 XP</span></h3>
+            <p><strong>Q:</strong> Extract exact synonyms from the text:</p>
+            <div class="input-group">
+                <input type="text" id="v1" placeholder="a) quitting (§1)...">
+                <input type="text" id="v2" placeholder="b) illnesses (§2)...">
+                <input type="text" id="v3" placeholder="c) eating greedily (§3)...">
+            </div>
+            <button class="btn-check" onclick="checkVocab()">✔️ Check Synonyms</button>
+            <button onclick="toggleElement('p2q1-solution')">🔍 Reveal Key</button>
+            <div id="fb-p2q1" class="feedback-msg"></div>
+            <div id="p2q1-solution" class="breakdown-box">
+                <p><strong>✅ Answer:</strong> a) kicking it | b) ailments | c) gorging</p>
+            </div>
+        </div>
+
+        <!-- P2Q2 -->
+        <div class="question-card" id="card-p2q2">
+            <h3><span>📌 Question 2: Morphology (Roots & Affixes)</span> <span class="xp-badge">+20 XP</span></h3>
+            <p><strong>Q:</strong> Divide the word <strong>"unhealthy"</strong> into Prefix + Root + Suffix:</p>
+            <div class="input-group">
+                <input type="text" id="m-pre" placeholder="Prefix (e.g., un)">
+                <input type="text" id="m-root" placeholder="Root">
+                <input type="text" id="m-suf" placeholder="Suffix">
+            </div>
+            <button class="btn-check" onclick="checkMorphology()">✔️ Check Morphology</button>
+            <button onclick="toggleElement('p2q2-solution')">🔍 Full Table</button>
+            <div id="fb-p2q2" class="feedback-msg"></div>
+            <div id="p2q2-solution" class="breakdown-box">
+                <p><strong>✅ Complete Breakdown:</strong><br>
+                • <strong>unhealthy:</strong> un- (prefix) + health (root) + -y (suffix)</p>
+            </div>
+        </div>
+
+        <!-- P2Q3 -->
+        <div class="question-card" id="card-p2q3">
+            <h3><span>📌 Question 3: Grammar (Sentence Transformation)</span> <span class="xp-badge">+25 XP</span></h3>
+            <p><strong>Q:</strong> Complete sentence (b) so it means the same as (a):<br>
+            <em>a) You ought to be strict on yourself.</em></p>
+            <div class="input-group">
+                <input type="text" id="gram-b" value="b) You had better ">
+                <button class="btn-check" onclick="checkKeywords('p2q3', ['be strict'], 25)">✔️ Check Grammar</button>
+            </div>
+            <div id="fb-p2q3" class="feedback-msg"></div>
+            <div class="bac-warning">
+                ⚠️ <strong>Piège du Bac:</strong> Remember that modal structures like *had better* must be followed immediately by the bare infinitive without "to".
+            </div>
+            <button onclick="toggleElement('p2q3-solution')">🔍 Reveal Both Answers</button>
+            <div id="p2q3-solution" class="breakdown-box">
+                <p><strong>✅ Answer:</strong> b) You had better <strong>be strict</strong> on yourself.</p>
+            </div>
+        </div>
+
+        <!-- P2Q4 -->
+        <div class="question-card" id="card-p2q4">
+            <h3><span>📌 Question 4: Phonetics (Final '-s' Pronunciation)</span> <span class="xp-badge">+25 XP</span></h3>
+            <p><strong>Q:</strong> Select the correct pronunciation for each word:</p>
+            <div class="input-group" style="font-size:0.95rem;">
+                <span><strong>diets:</strong></span>
+                <select id="ph-1"><option value="">--</option><option value="s">/s/</option><option value="z">/z/</option><option value="iz">/ɪz/</option></select>
+                <span><strong>activates:</strong></span>
+                <select id="ph-2"><option value="">--</option><option value="s">/s/</option><option value="z">/z/</option><option value="iz">/ɪz/</option></select>
+                <span><strong>diseases:</strong></span>
+                <select id="ph-3"><option value="">--</option><option value="s">/s/</option><option value="z">/z/</option><option value="iz">/ɪz/</option></select>
+                <span><strong>causes:</strong></span>
+                <select id="ph-4"><option value="">--</option><option value="s">/s/</option><option value="z">/z/</option><option value="iz">/ɪz/</option></select>
+            </div>
+            <button class="btn-check" onclick="checkPhonetics()">✔️ Check Phonetics</button>
+            <div id="fb-p2q4" class="feedback-msg"></div>
+        </div>
+
+        <!-- PART III -->
+        <div class="section-header" style="border-left-color: #d97706;">
+            <h2>✍️ Part III: Written Expression Studio</h2>
+        </div>
+
+        <div class="question-card">
+            <h3><span>📌 Interactive Essay Draft & Word Counter</span> <span class="xp-badge">BAC Target: 80–120 Words</span></h3>
+            <p><strong>Topic 1:</strong> Discuss the causes and health consequences of junk food, and suggest preventive solutions.</p>
+            <textarea id="essay-box" rows="6" placeholder="Start writing your introduction, body, and conclusion here..." oninput="updateWordCount()"></textarea>
+            <div style="display:flex; justify-content:space-between; margin-top:6px; font-weight:bold;">
+                <span>Word Count: <span id="word-count" style="color:var(--accent);">0</span> words</span>
+                <span id="word-status" style="color:var(--warning);">Keep writing (Aim for 80+ words)</span>
+            </div>
+            <button class="btn-hint" onclick="showToast('💡 Structure: Hook + Thesis -> Causes -> Effects -> Advice.')">💡 Structure Guide</button>
+            <button onclick="toggleElement('writing-solution')">🔍 Master Connectors</button>
+            <div id="writing-solution" class="breakdown-box">
+                <p><strong>✅ High-Scoring BAC Connectors:</strong><br>
+                • <strong>Causation:</strong> <em>due to, stems from, triggers, leads to, consequently</em><br>
+                • <strong>Addition:</strong> <em>furthermore, moreover, in addition to</em></p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // TEXT-TO-SPEECH PASSAGE READER FOR STRUGGLING READERS
+    function readPassageAloud() {
+        if (!('speechSynthesis' in window)) {
+            alert('Text-to-speech is not supported in your browser.');
+            return;
+        }
+        
+        window.speechSynthesis.cancel(); // Stop any ongoing speech
+        
+        const rawText = document.getElementById('passage-text').innerText;
+        // Clean paragraph headers like [§1] for smooth speech
+        const cleanText = rawText.replace(/\[§\d+\]/g, ''); 
+        
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9; // Slightly slower rate to assist struggling readers
+        
+        utterance.onstart = () => {
+            showToast("🔊 Reading passage aloud...");
+        };
+        
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // VOCABULARY MODAL & TTS SPEECH SYNTHESIS LOGIC
+    let currentModalWord = "";
+
+    function openVocabModal(word, definition, arabic) {
+        currentModalWord = word;
+        document.getElementById('modal-word').innerText = word;
+        document.getElementById('modal-def').innerText = definition;
+        document.getElementById('modal-ar').innerText = arabic;
+        document.getElementById('vocab-modal').style.display = 'block';
+    }
+
+    function closeVocabModal() {
+        document.getElementById('vocab-modal').style.display = 'none';
+    }
+
+    function speakWord() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentModalWord);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.85; // Clear slow pronunciation for tricky vocabulary
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert('Text-to-speech not supported in this browser.');
+        }
+    }
+
+    function toggleVocabHighlight() {
+        document.body.classList.toggle('highlight-mode');
+        showToast(document.body.classList.contains('highlight-mode') ? "✨ Vocabulary Highlighting ON" : "✨ Vocabulary Highlighting OFF");
+    }
+
+    // WORKING AUDIO PLAYER CONTROL LOGIC
+    let musicActive = false;
+
+    function toggleMusicPlayer() {
+        const container = document.getElementById('youtube-player-container');
+        const iframe = document.getElementById('yt-iframe');
+        const btn = document.getElementById('play-music-btn');
+
+        if (!musicActive) {
+            iframe.src = "https://www.youtube.com/embed/9_quEmGP6YI?autoplay=1&loop=1";
+            container.style.display = 'block';
+            btn.innerText = "⏸ Pause";
+            btn.style.background = "#dc2626";
+            musicActive = true;
+        } else {
+            iframe.src = "";
+            container.style.display = 'none';
+            btn.innerText = "▶ Play";
+            btn.style.background = "#059669";
+            musicActive = false;
+        }
+    }
+
+    // STATE MANAGEMENT (PERSISTENT)
+    let state = JSON.parse(localStorage.getItem('bac_eng_2022_s1')) || {
+        xp: 0,
+        solved: {}
+    };
+
+    function saveState() {
+        localStorage.setItem('bac_eng_2022_s1', JSON.stringify(state));
+        updateHUD();
+    }
+
+    function awardXP(id, points) {
+        if (!state.solved[id]) {
+            state.solved[id] = true;
+            state.xp += points;
+            saveState();
+            showToast(`🎉 +${points} XP Earned!`);
+        }
+        const card = document.getElementById(`card-${id}`);
+        if (card) card.classList.add('solved');
+    }
+
+    function updateHUD() {
+        document.getElementById('xp-score').innerText = state.xp;
+        const pct = Math.min((state.xp / 150) * 100, 100);
+        document.getElementById('xp-bar').style.width = pct + '%';
+
+        let rank = "Candidat";
+        if (state.xp >= 130) rank = "Mention Très Bien 🏆";
+        else if (state.xp >= 100) rank = "Mention Bien 🥇";
+        else if (state.xp >= 60) rank = "Mention Assez Bien 🥈";
+        else if (state.xp >= 20) rank = "Passable 📘";
+        document.getElementById('rank-title').innerText = rank;
+
+        Object.keys(state.solved).forEach(id => {
+            const card = document.getElementById(`card-${id}`);
+            if (card) card.classList.add('solved');
+        });
+    }
+
+    function resetProgress() {
+        if (confirm("Reset your XP and progress for this exam?")) {
+            state = { xp: 0, solved: {} };
+            saveState();
+            location.reload();
+        }
+    }
+
+    // INTERACTIVE CHECKERS
+    function checkMCQ(qId, el, isCorrect) {
+        const parent = el.parentElement;
+        Array.from(parent.children).forEach(child => child.classList.remove('correct', 'wrong'));
+        const fb = document.getElementById(`fb-${qId}`);
+
+        if (isCorrect) {
+            el.classList.add('correct');
+            fb.style.color = "#059669";
+            fb.innerText = "✅ Correct! Well done.";
+            awardXP(qId, 15);
+        } else {
+            el.classList.add('wrong');
+            fb.style.color = "#dc2626";
+            fb.innerText = "❌ Incorrect. Re-read the text clues and try again!";
+        }
+    }
+
+    function checkKeywords(qId, keywords, points) {
+        const inputVal = (document.getElementById(`ans-${qId}`) || document.getElementById('gram-b')).value.toLowerCase();
+        const fb = document.getElementById(`fb-${qId}`);
+        const matched = keywords.some(kw => inputVal.includes(kw));
+
+        if (matched) {
+            fb.style.color = "#059669";
+            fb.innerText = "✅ Spot on! Key concept identified.";
+            awardXP(qId, points);
+        } else {
+            fb.style.color = "#dc2626";
+            fb.innerText = "❌ Missing key phrase. Check the hint or paragraph reference.";
+        }
+    }
+
+    function checkParagraphs() {
+        const a = document.getElementById('q3-a').value;
+        const b = document.getElementById('q3-b').value;
+        const fb = document.getElementById('fb-q3');
+
+        if (a === "3" && b === "1") {
+            fb.style.color = "#059669";
+            fb.innerText = "✅ Both paragraph matches are 100% accurate!";
+            awardXP('q3', 15);
+        } else {
+            fb.style.color = "#dc2626";
+            fb.innerText = "❌ Check §1 (everyone's diet) and §3 (tired/lethargy).";
+        }
+    }
+
+    function checkVocab() {
+        const v1 = document.getElementById('v1').value.toLowerCase().trim();
+        const v2 = document.getElementById('v2').value.toLowerCase().trim();
+        const v3 = document.getElementById('v3').value.toLowerCase().trim();
+        const fb = document.getElementById('fb-p2q1');
+
+        if (v1.includes("kick") && v2.includes("ailment") && v3.includes("gorg")) {
+            fb.style.color = "#059669";
+            fb.innerText = "✅ Excellent vocabulary extraction!";
+            awardXP('p2q1', 20);
+        } else {
+            fb.style.color = "#dc2626";
+            fb.innerText = "❌ Double-check highlighted terms in §1, §2, and §3.";
+        }
+    }
+
+    function checkMorphology() {
+        const pre = document.getElementById('m-pre').value.toLowerCase().replace('-', '').trim();
+        const root = document.getElementById('m-root').value.toLowerCase().trim();
+        const suf = document.getElementById('m-suf').value.toLowerCase().replace('-', '').trim();
+        const fb = document.getElementById('fb-p2q2');
+
+        if (pre === "un" && root === "health" && suf === "y") {
+            fb.style.color = "#059669";
+            fb.innerText = "✅ Correct! un- + health + -y.";
+            awardXP('p2q2', 20);
+        } else {
+            fb.style.color = "#dc2626";
+            fb.innerText = "❌ Try again: Prefix (un) + Root (health) + Suffix (y).";
+        }
+    }
+
+    function checkPhonetics() {
+        const p1 = document.getElementById('ph-1').value;
+        const p2 = document.getElementById('ph-2').value;
+        const p3 = document.getElementById('ph-3').value;
+        const p4 = document.getElementById('ph-4').value;
+        const fb = document.getElementById('fb-p2q4');
+
+        if (p1 === "s" && p2 === "s" && p3 === "iz" && p4 === "iz") {
+            fb.style.color = "#059669";
+            fb.innerText = "✅ Perfect! Voiceless /t/ -> /s/, Sibilant /z/ -> /ɪz/.";
+            awardXP('p2q4', 25);
+        } else {
+            fb.style.color = "#dc2626";
+            fb.innerText = "❌ Remember the rule: /p, t, k, f, θ/ take /s/; sibilants take /ɪz/.";
+        }
+    }
+
+    function updateWordCount() {
+        const text = document.getElementById('essay-box').value.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        document.getElementById('word-count').innerText = words;
+        const status = document.getElementById('word-status');
+        if (words >= 80 && words <= 130) {
+            status.style.color = "#059669";
+            status.innerText = "✅ Optimal BAC Length!";
+        } else if (words > 130) {
+            status.style.color = "#d97706";
+            status.innerText = "⚠️ Slightly long (Stay concise)";
+        } else {
+            status.style.color = "#d97706";
+            status.innerText = "Keep writing (Aim for 80–120 words)";
+        }
+    }
+
+    function toggleElement(id) {
+        const el = document.getElementById(id);
+        el.style.display = (el.style.display === "block") ? "none" : "block";
+    }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    // LIVE 2H30 BAC EXAM COUNTDOWN TIMER
+    let secondsRemaining = 2 * 3600 + 30 * 60;
+    setInterval(() => {
+        if (secondsRemaining <= 0) return;
+        secondsRemaining--;
+        const h = String(Math.floor(secondsRemaining / 3600)).padStart(2, '0');
+        const m = String(Math.floor((secondsRemaining % 3600) / 60)).padStart(2, '0');
+        const s = String(secondsRemaining % 60).padStart(2, '0');
+        document.getElementById('exam-timer').innerText = `${h}:${m}:${s}`;
+    }, 1000);
+
+    updateHUD();
+</script>
+
+</body>
+</html>
